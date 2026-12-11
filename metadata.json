@@ -1,0 +1,6 @@
+{
+  "name": "AdPulse Enterprise",
+  "description": "Aplikasi command center Meta Ads real-time dengan koneksi aman multi-perangkat dan dukungan instalasi aplikasi mobile.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

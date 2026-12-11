@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="id" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdPlus — Meta Ads Live Command &amp; Multi-Computer Security</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.12) 0%, rgba(37, 99, 235, 0.02) 100%);
+      color: #1d4ed8;
+      border-right: 3px solid #2563eb;
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+    }
+    .pulse-dot {
+      animation: pulseRing 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+    <div>
+      <!-- Brand Header -->
+      <div class="h-16 px-5 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-900 to-blue-700 flex items-center justify-center text-white shadow-sm">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-bold text-slate-900 text-sm tracking-tight leading-none">AdPulse Enterprise</div>
+            <div class="text-[11px] font-medium text-slate-500 mt-0.5">Live Meta API v21.0</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Tutup menu">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Connection & Session Box -->
+      <div class="p-4 border-b border-slate-100 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Status Koneksi</span>
+          <span id="connBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            Belum Terhubung
+          </span>
+        </div>
+        <div id="sessionAccountInfo" class="text-xs font-semibold text-slate-700 truncate">Tidak ada akun aktif</div>
+        <div class="flex gap-1.5">
+          <button type="button" id="openConnectModalBtn" class="flex-1 px-2.5 py-1.5 text-[11px] font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+            Hubungkan Meta
+          </button>
+          <button type="button" id="disconnectBtn" class="hidden px-2.5 py-1.5 text-[11px] font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg transition-colors" title="Putuskan Sesi">
+            Keluar
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="py-3 space-y-0.5" aria-label="Navigasi Dashboard">
+        <button type="button" data-view="overview" class="nav-item active w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors text-left">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span>Ringkasan Eksekutif</span>
+        </button>
+        <button type="button" data-view="campaigns" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors text-left">
+          <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
+          <span>Manajer Kampanye</span>
+          <span id="navCampCount" class="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
+        </button>
+        <button type="button" data-view="creatives" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors text-left">
+          <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+          <span>Kreatif &amp; Ad Fatigue</span>
+        </button>
+        <button type="button" data-view="audience" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors text-left">
+          <i data-lucide="filter" class="w-4 h-4 shrink-0"></i>
+          <span>Funnel Konversi</span>
+        </button>
+        <button type="button" data-view="automation" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors text-left">
+          <i data-lucide="calculator" class="w-4 h-4 shrink-0"></i>
+          <span>Simulator ROAS &amp; Aturan</span>
+        </button>
+        <button type="button" data-view="tools" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors text-left">
+          <i data-lucide="link-2" class="w-4 h-4 shrink-0"></i>
+          <span>Generator UTM &amp; CAPI</span>
+        </button>
+        <button type="button" data-view="security" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors text-left">
+          <i data-lucide="lock" class="w-4 h-4 shrink-0"></i>
+          <span>Keamanan &amp; Multi-PC</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar Actions -->
+    <div class="p-4 border-t border-slate-200 space-y-2.5">
+      <div class="bg-slate-900 text-white rounded-xl p-3.5 text-xs space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">Hak Akses (RBAC)</span>
+          <span id="roleBadge" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]">GUEST</span>
+        </div>
+        <div id="syncTimeText" class="text-[11px] text-slate-400">Sinkronisasi: Menunggu koneksi</div>
+      </div>
+      <button type="button" id="importCsvBtn" class="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+        <span>Import CSV Meta Ads</span>
+      </button>
+      <input type="file" id="csvFileInput" accept=".csv" class="hidden" />
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Toolbar -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="openSidebarBtn" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="Buka menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Ringkasan Eksekutif</h1>
+            <p id="pageSubtitle" class="text-xs text-slate-500 hidden sm:block">Koneksi langsung Meta Marketing API v21.0 tanpa data demo</p>
+          </div>
+        </div>
+
+        <!-- Global Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="accountSelect" aria-label="Pilih Ad Account" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">-- Pilih Ad Account --</option>
+          </select>
+
+          <select id="datePresetSelect" aria-label="Rentang Waktu Meta API" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="today">Hari Ini (today)</option>
+            <option value="yesterday">Kemarin (yesterday)</option>
+            <option value="last_7d">7 Hari Terakhir (last_7d)</option>
+            <option value="last_14d">14 Hari Terakhir (last_14d)</option>
+            <option value="last_30d" selected>30 Hari Terakhir (last_30d)</option>
+            <option value="this_month">Bulan Ini (this_month)</option>
+          </select>
+
+          <button type="button" id="currencyToggleBtn" class="px-2.5 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors">
+            IDR (Rp)
+          </button>
+
+          <button type="button" id="refreshApiBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg transition-colors">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Sinkronkan</span>
+          </button>
+
+          <button type="button" id="exportCsvBtn" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-lg transition-colors">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 sm:p-6 space-y-6 max-w-[1600px] w-full mx-auto">
+
+      <!-- Live Connection Banner (Shown when not connected) -->
+      <div id="notConnectedBanner" class="bg-gradient-to-r from-slate-900 via-slate-800 to-blue-900 text-white rounded-2xl p-5 sm:p-6 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-[11px] font-semibold">
+            <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+            <span>Mode Produksi (Tanpa Data Demo)</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold">Sambungkan ke Akun Meta Ads Anda</h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Untuk keamanan multi-komputer yang ketat, hubungkan dashboard ini ke <strong>Server Proxy Node.js</strong> (token tersimpan aman di server dengan JWT HttpOnly &amp; RBAC), atau gunakan <strong>Koneksi Langsung Meta Graph API</strong> untuk sesi lokal di browser ini.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5 shrink-0">
+          <button type="button" id="bannerConnectBtn" class="px-4 py-2.5 text-xs font-bold bg-blue-500 hover:bg-blue-400 text-white rounded-xl shadow-sm transition-colors">
+            Hubungkan Sekarang →
+          </button>
+          <button type="button" id="bannerSecurityBtn" class="px-4 py-2.5 text-xs font-bold bg-white/10 hover:bg-white/20 text-white rounded-xl border border-white/20 transition-colors">
+            Panduan Multi-Komputer
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+      <section id="view-overview" class="space-y-6">
+        <!-- 8 Core KPI Cards -->
+        <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
+          <div class="xl:col-span-2 bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Perbandingan Spend vs Revenue per Kampanye</h2>
+                <p class="text-xs text-slate-500">Data langsung dari Meta Marketing API Insights</p>
+              </div>
+              <div class="flex gap-1.5 bg-slate-100 p-1 rounded-lg">
+                <button type="button" data-metric="spend_rev" class="trend-tab active px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm">Spend &amp; Revenue</button>
+                <button type="button" data-metric="roas" class="trend-tab px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900">ROAS</button>
+              </div>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Distribusi Spend per Objektif</h2>
+              <p class="text-xs text-slate-500 mb-4">Alokasi anggaran berdasarkan tujuan kampanye</p>
+              <div class="relative h-52 w-full">
+                <canvas id="objectiveChart"></canvas>
+              </div>
+            </div>
+            <div id="objectiveLegend" class="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Top Campaigns Table -->
+        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Ringkasan Kampanye Aktif &amp; Teratas</h2>
+              <p class="text-xs text-slate-500">Diurutkan berdasarkan nilai Spend tertinggi</p>
+            </div>
+            <button type="button" id="goToCampaignsBtn" class="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1">
+              <span>Buka Manajer Kampanye</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px]">
+                  <th class="py-2.5 pr-3 font-semibold">Nama Kampanye</th>
+                  <th class="py-2.5 px-3 font-semibold">Status</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Spend</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">CTR</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Konversi</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">CPA</th>
+                  <th class="py-2.5 pl-3 font-semibold text-right">ROAS</th>
+                </tr>
+              </thead>
+              <tbody id="topCampaignsBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: CAMPAIGN MANAGER ==================== -->
+      <section id="view-campaigns" class="hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+              <button type="button" data-level="campaigns" class="hierarchy-tab active px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm">Kampanye</button>
+              <button type="button" data-level="adsets" class="hierarchy-tab px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900">Set Iklan (Ad Sets)</button>
+              <button type="button" data-level="ads" class="hierarchy-tab px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900">Materi Iklan (Ads)</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="campaignSearchInput" placeholder="Cari nama..." class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <select id="statusFilter" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700">
+                <option value="all">Semua Status</option>
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="PAUSED">PAUSED</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto custom-scrollbar border border-slate-200 rounded-lg">
+            <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] uppercase tracking-wider">
+                <tr>
+                  <th class="p-3">On/Off</th>
+                  <th class="p-3 cursor-pointer sort-col" data-sort="name">Nama</th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3 text-right cursor-pointer sort-col" data-sort="dailyBudget">Budget/Hari</th>
+                  <th class="p-3 text-right cursor-pointer sort-col" data-sort="spend">Spend</th>
+                  <th class="p-3 text-right cursor-pointer sort-col" data-sort="impressions">Impresi</th>
+                  <th class="p-3 text-right cursor-pointer sort-col" data-sort="frequency">Freq</th>
+                  <th class="p-3 text-right cursor-pointer sort-col" data-sort="ctr">CTR</th>
+                  <th class="p-3 text-right cursor-pointer sort-col" data-sort="cpc">CPC</th>
+                  <th class="p-3 text-right cursor-pointer sort-col" data-sort="cpm">CPM</th>
+                  <th class="p-3 text-right cursor-pointer sort-col" data-sort="conversions">Konversi</th>
+                  <th class="p-3 text-right cursor-pointer sort-col" data-sort="cpa">CPA</th>
+                  <th class="p-3 text-right cursor-pointer sort-col" data-sort="roas">ROAS</th>
+                </tr>
+              </thead>
+              <tbody id="managerTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: CREATIVE HUB ==================== -->
+      <section id="view-creatives" class="hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">
+          <h2 class="text-sm font-bold text-slate-900">Analisis Kreatif &amp; Deteksi Ad Fatigue</h2>
+          <p class="text-xs text-slate-500">Menilai kejenuhan audiens (Frequency &gt; 3.0x) serta efisiensi CTR tiap materi iklan dari Meta API</p>
+        </div>
+        <div id="creativesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ==================== VIEW 4: FUNNEL ==================== -->
+      <section id="view-audience" class="hidden space-y-6">
+        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Corong Konversi Meta Ads</h2>
+              <p class="text-xs text-slate-500">Dihitung dari Impresi → Jangkauan → Klik → Konversi Teratribusi</p>
+            </div>
+            <span id="funnelOverallCvR" class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">Click-to-Conv: 0.00%</span>
+          </div>
+          <div id="funnelStages" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: AUTOMATION & SIMULATOR ==================== -->
+      <section id="view-automation" class="hidden space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Aturan Proteksi Budget (Automated Rules)</h2>
+                <p class="text-xs text-slate-500">Pantau ambang batas CPA &amp; Frequency pada data akun Anda</p>
+              </div>
+              <button type="button" id="checkRulesBtn" class="px-3 py-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-lg">Evaluasi Sekarang</button>
+            </div>
+            <div id="rulesList" class="space-y-2.5"></div>
+            <div id="ruleEvalOutput" class="hidden p-3 bg-slate-900 text-emerald-300 rounded-lg text-xs font-mono space-y-1"></div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm space-y-4">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Kalkulator Scaling Budget &amp; Break-Even ROAS</h2>
+              <p class="text-xs text-slate-500">Hitung proyeksi profit sebelum menaikkan budget di Meta Ads</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1"><span>Budget Harian</span><span id="simBudgetVal" class="text-blue-600 tabular-nums">Rp 1.000.000</span></div>
+                <input type="range" id="simBudget" min="100000" max="15000000" step="100000" value="1000000" class="w-full accent-blue-600" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1"><span>Target CPC</span><span id="simCpcVal" class="text-blue-600 tabular-nums">Rp 1.500</span></div>
+                <input type="range" id="simCpc" min="300" max="10000" step="100" value="1500" class="w-full accent-blue-600" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1"><span>Conversion Rate (CVR)</span><span id="simCvrVal" class="text-blue-600 tabular-nums">3.5%</span></div>
+                <input type="range" id="simCvr" min="0.5" max="15" step="0.1" value="3.5" class="w-full accent-blue-600" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1"><span>Nilai Order (AOV)</span><span id="simAovVal" class="text-blue-600 tabular-nums">Rp 350.000</span></div>
+                <input type="range" id="simAov" min="50000" max="3000000" step="25000" value="350000" class="w-full accent-blue-600" />
+              </div>
+              <div class="sm:col-span-2">
+                <div class="flex justify-between text-xs font-semibold mb-1"><span>Margin Profit (%)</span><span id="simMarginVal" class="text-emerald-600 tabular-nums">40%</span></div>
+                <input type="range" id="simMargin" min="10" max="85" step="1" value="40" class="w-full accent-emerald-600" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="simResultsGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 6: UTM & CAPI ==================== -->
+      <section id="view-tools" class="hidden space-y-6">
+        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm space-y-4 max-w-2xl">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Generator Parameter UTM Dynamic Meta Ads</h2>
+            <p class="text-xs text-slate-500">Tempelkan URL ini di kolom Website URL pada Meta Ads Manager agar pelacakan akurat</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-700 mb-1">URL Landing Page</label>
+              <input type="url" id="utmUrl" value="https://domainanda.com/promo" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">utm_source</label>
+              <input type="text" id="utmSource" value="meta" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">utm_medium</label>
+              <input type="text" id="utmMedium" value="paid_social" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">utm_campaign</label>
+              <input type="text" id="utmCampaign" value="{{campaign.name}}" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">utm_content</label>
+              <input type="text" id="utmContent" value="{{ad.name}}" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg" />
+            </div>
+          </div>
+          <div class="bg-slate-900 text-emerald-300 p-3 rounded-lg text-xs font-mono break-all" id="utmOutputPreview"></div>
+          <button type="button" id="copyUtmBtn" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg inline-flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Salin URL UTM</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 7: SECURITY & MULTI-COMPUTER ==================== -->
+      <section id="view-security" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Architecture & Hardening Checklist -->
+          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="shield" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Arsitektur Keamanan Multi-Komputer</h2>
+                <p class="text-xs text-slate-500">Standar keamanan agar tim bisa memantau dari banyak PC tanpa kebocoran token</p>
+              </div>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-900">1. Token Meta Disimpan di Server Proxy (.env)</div>
+                <p class="text-slate-600 mt-0.5">Browser di komputer tim tidak pernah menerima `META_ACCESS_TOKEN`. Semua permintaan ke `graph.facebook.com` diproksi oleh `server.js`.</p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-900">2. Autentikasi JWT + HttpOnly Secure Cookie</div>
+                <p class="text-slate-600 mt-0.5">Sesi login antar komputer dilindungi enkripsi JWT, cookie `HttpOnly + SameSite=Strict`, serta proteksi brute-force (maks. 5 percobaan login / 15 menit).</p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-900">3. Role-Based Access Control (ADMIN vs VIEWER)</div>
+                <p class="text-slate-600 mt-0.5">Akun `VIEWER` hanya dapat melihat laporan di komputer masing-masing. Hanya `ADMIN` yang bisa mengubah status atau budget iklan.</p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-900">4. Opsional IP Allowlist &amp; Audit Log</div>
+                <p class="text-slate-600 mt-0.5">Batasi akses hanya untuk IP kantor/VPN lewat `ALLOWED_IPS` di `.env`, dan pantau setiap aktivitas login maupun perubahan kampanye.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Audit Log Table -->
+          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Log Audit Keamanan &amp; Aktivitas</h2>
+                <p class="text-xs text-slate-500">Mencatat koneksi, login, dan perubahan kampanye pada sesi ini</p>
+              </div>
+              <button type="button" id="refreshAuditBtn" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700">Muat Ulang</button>
+            </div>
+            <div class="overflow-x-auto max-h-80 custom-scrollbar border border-slate-200 rounded-lg">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] uppercase">
+                  <tr>
+                    <th class="p-2.5">Waktu</th>
+                    <th class="p-2.5">User / Mode</th>
+                    <th class="p-2.5">Aksi</th>
+                    <th class="p-2.5">Target / IP</th>
+                  </tr>
+                </thead>
+                <tbody id="auditLogBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== CONNECTION & LOGIN MODAL ==================== -->
+  <div id="connectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-900 text-base">Hubungkan ke Akun Meta Ads</h3>
+          <p class="text-[11px] text-slate-500">Pilih metode koneksi aman sesuai kebutuhan Anda</p>
+        </div>
+        <button type="button" id="closeConnectModal" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="px-5 pt-4">
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+          <button type="button" id="tabProxyMode" class="conn-mode-tab active py-2 rounded-lg bg-white text-slate-900 shadow-sm">Server Proxy (Multi-PC)</button>
+          <button type="button" id="tabDirectMode" class="conn-mode-tab py-2 rounded-lg text-slate-600 hover:text-slate-900">Meta Graph API Langsung</button>
+        </div>
+      </div>
+
+      <!-- Form 1: Backend Proxy Auth -->
+      <form id="proxyLoginForm" class="p-5 space-y-3.5 text-xs">
+        <div class="p-3 rounded-lg bg-blue-50 border border-blue-100 text-blue-900 text-[11px]">
+          <strong>Rekomendasi Tim / Multi-Komputer:</strong> Login ke server proxy HTTPS Anda (`adpulse-meta-production`). Token Meta Ads tetap aman di server.
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">URL Server Proxy HTTPS *</label>
+          <input type="url" id="proxyBaseUrl" required placeholder="https://ads.perusahaananda.com" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Email Akun *</label>
+          <input type="email" id="proxyEmail" required placeholder="admin@perusahaananda.com" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Password *</label>
+          <input type="password" id="proxyPassword" required placeholder="••••••••••••" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg" />
+        </div>
+        <div id="proxyErrorBox" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700"></div>
+        <div class="pt-1 flex justify-end gap-2">
+          <button type="submit" class="w-full py-2.5 font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors">Login &amp; Sinkronkan Akun</button>
+        </div>
+      </form>
+
+      <!-- Form 2: Direct Meta Graph API -->
+      <form id="directMetaForm" class="hidden p-5 space-y-3.5 text-xs">
+        <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px]">
+          <strong>Catatan Keamanan:</strong> Token hanya disimpan di memori RAM sesi browser ini (tidak disimpan ke disk). Untuk akses permanen di banyak komputer, gunakan tab <strong>Server Proxy</strong>.
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Ad Account ID *</label>
+          <input type="text" id="directAccountId" required placeholder="Contoh: act_123456789012345" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Meta Marketing API Access Token *</label>
+          <input type="password" id="directToken" required placeholder="EAAxxxxxxxx..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg" />
+        </div>
+        <div id="directErrorBox" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700"></div>
+        <div class="pt-1">
+          <button type="submit" class="w-full py-2.5 font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors">Tarik Data Langsung dari Meta API v21.0</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium border border-slate-700">
+    <i data-lucide="info" class="w-4 h-4 text-blue-400 shrink-0"></i>
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const state = {
+        view: 'overview',
+        mode: 'DISCONNECTED', // 'DISCONNECTED' | 'PROXY' | 'DIRECT' | 'CSV'
+        proxyUrl: '',
+        jwtToken: '', // In-memory only
+        directToken: '', // In-memory only
+        role: 'GUEST',
+        userEmail: '',
+        accounts: [],
+        activeAccountId: '',
+        datePreset: 'last_30d',
+        currency: 'IDR',
+        usdRate: 15800,
+        trendMetric: 'spend_rev',
+        hierarchyLevel: 'campaigns',
+        searchQuery: '',
+        statusFilter: 'all',
+        sortCol: 'spend',
+        sortDir: 'desc',
+        campaigns: [],
+        adsets: [],
+        ads: [],
+        auditLogs: [],
+        rules: [
+          { id: 'r1', name: 'Stop Loss CPA Tinggi', condition: 'CPA > Rp 100.000', action: 'Rekomendasi Pause', active: true },
+          { id: 'r2', name: 'Deteksi Ad Fatigue', condition: 'Frequency > 3.2x', action: 'Alert Refresh Kreatif', active: true },
+          { id: 'r3', name: 'Peluang Scale Winning Ad', condition: 'ROAS >= 4.0x & Freq < 2.5', action: 'Rekomendasi Scale +20%', active: true }
+        ]
+      };
+
+      let trendChartInstance = null;
+      let objectiveChartInstance = null;
+
+      // ==================== FORMATTERS ====================
+      function formatMoney(idr, compact = false) {
+        if (!Number.isFinite(idr)) return '—';
+        if (state.currency === 'USD') {
+          const usd = idr / state.usdRate;
+          if (compact && usd >= 1000) return '$' + (usd / 1000).toFixed(1) + 'k';
+          return '$' + usd.toLocaleString('en-US', { maximumFractionDigits: 0 });
+        }
+        if (compact) {
+          if (idr >= 1e9) return 'Rp ' + (idr / 1e9).toFixed(2).replace('.', ',') + ' M';
+          if (idr >= 1e6) return 'Rp ' + (idr / 1e6).toFixed(1).replace('.', ',') + ' jt';
+          if (idr >= 1e3) return 'Rp ' + Math.round(idr / 1e3) + ' rb';
+        }
+        return 'Rp ' + Math.round(idr).toLocaleString('id-ID');
+      }
+
+      function formatNum(n) {
+        if (!Number.isFinite(n)) return '0';
+        if (n >= 1e6) return (n / 1e6).toFixed(2).replace('.', ',') + ' jt';
+        if (n >= 1e3) return (n / 1e3).toFixed(1).replace('.', ',') + ' rb';
+        return Math.round(n).toLocaleString('id-ID');
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        document.getElementById('toastMsg').textContent = msg;
+        t.classList.remove('hidden');
+        t.classList.add('flex');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+          t.classList.add('hidden');
+          t.classList.remove('flex');
+        }, 3200);
+      }
+
+      function addLocalAudit(action, target = '-') {
+        state.auditLogs.unshift({
+          timestamp: new Date().toLocaleTimeString('id-ID'),
+          user: state.userEmail || state.mode,
+          action,
+          target
+        });
+      }
+
+      // ==================== META GRAPH API PARSER ====================
+      function extractConversions(actions = []) {
+        const priorityTypes = ['purchase', 'omni_purchase', 'lead', 'onsite_conversion.messaging_conversation_started_7d', 'complete_registration'];
+        for (const t of priorityTypes) {
+          const found = actions.find((a) => a.action_type === t);
+          if (found) return Number(found.value) || 0;
+        }
+        return 0;
+      }
+
+      function extractRevenue(actionValues = []) {
+        const found = actionValues.find((a) => a.action_type === 'purchase' || a.action_type === 'omni_purchase');
+        return found ? Number(found.value) || 0 : 0;
+      }
+
+      function normalizeMetaObject(raw) {
+        const ins = raw.insights?.data?.[0] || {};
+        const spend = Number(ins.spend) || 0;
+        const impressions = Number(ins.impressions) || 0;
+        const reach = Number(ins.reach) || 0;
+        const frequency = Number(ins.frequency) || (reach > 0 ? impressions / reach : 0);
+        const clicks = Number(ins.clicks) || 0;
+        const conversions = extractConversions(ins.actions);
+        const revenue = extractRevenue(ins.action_values);
+        return {
+          id: raw.id,
+          name: raw.name || raw.id,
+          status: raw.effective_status || raw.status || 'ACTIVE',
+          objective: raw.objective || 'OUTCOME_SALES',
+          dailyBudget: Number(raw.daily_budget) || 0,
+          spend,
+          impressions,
+          reach,
+          frequency,
+          clicks,
+          conversions,
+          revenue
+        };
+      }
+
+      function calcMetrics(item) {
+        const ctr = item.impressions > 0 ? (item.clicks / item.impressions) * 100 : 0;
+        const cpc = item.clicks > 0 ? item.spend / item.clicks : 0;
+        const cpm = item.impressions > 0 ? (item.spend / item.impressions) * 1000 : 0;
+        const cpa = item.conversions > 0 ? item.spend / item.conversions : 0;
+        const roas = item.spend > 0 ? item.revenue / item.spend : 0;
+        return { ctr, cpc, cpm, cpa, roas };
+      }
+
+      // ==================== LIVE API FETCHING ====================
+      async function fetchLiveMetaData() {
+        if (state.mode === 'DISCONNECTED' || state.mode === 'CSV') return;
+        const accountId = state.activeAccountId;
+        if (!accountId) return;
+
+        showToast('Menarik data real-time dari Meta Marketing API...');
+        try {
+          if (state.mode === 'PROXY') {
+            const headers = state.jwtToken ? { Authorization: `Bearer ${state.jwtToken}` } : {};
+            const resp = await fetch(`${state.proxyUrl}/api/meta/campaigns?account_id=${encodeURIComponent(accountId)}&date_preset=${state.datePreset}`, {
+              headers,
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error || 'Gagal mengambil data dari Server Proxy');
+            state.campaigns = (data.data || []).map(normalizeMetaObject);
+            addLocalAudit('SYNC_PROXY_CAMPAIGNS', accountId);
+          } else if (state.mode === 'DIRECT') {
+            const fields = [
+              'id', 'name', 'status', 'effective_status', 'objective', 'daily_budget',
+              `insights.date_preset(${state.datePreset}){spend,impressions,reach,frequency,clicks,actions,action_values}`
+            ].join(',');
+            const url = `https://graph.facebook.com/v21.0/${encodeURIComponent(accountId)}/campaigns?fields=${encodeURIComponent(fields)}&limit=100&access_token=${encodeURIComponent(state.directToken)}`;
+            const resp = await fetch(url);
+            const data = await resp.json();
+            if (!resp.ok || data.error) throw new Error(data.error?.message || 'Meta Graph API Error');
+            state.campaigns = (data.data || []).map(normalizeMetaObject);
+
+            // Fetch Ad Sets & Ads
+            const asUrl = `https://graph.facebook.com/v21.0/${encodeURIComponent(accountId)}/adsets?fields=${encodeURIComponent(fields)}&limit=100&access_token=${encodeURIComponent(state.directToken)}`;
+            const asResp = await fetch(asUrl);
+            const asData = await asResp.json();
+            state.adsets = (asData.data || []).map(normalizeMetaObject);
+
+            const adUrl = `https://graph.facebook.com/v21.0/${encodeURIComponent(accountId)}/ads?fields=${encodeURIComponent(fields)}&limit=100&access_token=${encodeURIComponent(state.directToken)}`;
+            const adResp = await fetch(adUrl);
+            const adData = await adResp.json();
+            state.ads = (adData.data || []).map(normalizeMetaObject);
+
+            addLocalAudit('SYNC_DIRECT_GRAPH_API', accountId);
+          }
+
+          document.getElementById('syncTimeText').textContent = 'Sinkronisasi: ' + new Date().toLocaleTimeString('id-ID');
+          renderAll();
+          showToast(`Berhasil memuat ${state.campaigns.length} kampanye dari Meta Ads.`);
+        } catch (err) {
+          showToast('Error: ' + err.message);
+        }
+      }
+
+      async function toggleObjectStatus(obj) {
+        if (state.mode === 'PROXY' && state.role !== 'ADMIN') {
+          showToast('Akses ditolak: Akun VIEWER tidak dapat mengubah status iklan.');
+          return;
+        }
+        const nextStatus = obj.status === 'PAUSED' ? 'ACTIVE' : 'PAUSED';
+        try {
+          if (state.mode === 'PROXY') {
+            const resp = await fetch(`${state.proxyUrl}/api/meta/status`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', ...(state.jwtToken ? { Authorization: `Bearer ${state.jwtToken}` } : {}) },
+              body: JSON.stringify({ objectId: obj.id, status: nextStatus })
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error || 'Gagal update status');
+          } else if (state.mode === 'DIRECT') {
+            const resp = await fetch(`https://graph.facebook.com/v21.0/${obj.id}?access_token=${encodeURIComponent(state.directToken)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ status: nextStatus })
+            });
+            const data = await resp.json();
+            if (!resp.ok || data.error) throw new Error(data.error?.message || 'Gagal update status di Meta');
+          }
+          obj.status = nextStatus;
+          addLocalAudit(`STATUS_${nextStatus}`, obj.id);
+          renderAll();
+          showToast(`Status "${obj.name}" diubah ke ${nextStatus}.`);
+        } catch (err) {
+          showToast('Gagal: ' + err.message);
+        }
+      }
+
+      // ==================== RENDER FUNCTIONS ====================
+      function updateConnectionUI() {
+        const connected = state.mode !== 'DISCONNECTED';
+        document.getElementById('notConnectedBanner').classList.toggle('hidden', connected);
+        document.getElementById('disconnectBtn').classList.toggle('hidden', !connected);
+        document.getElementById('roleBadge').textContent = state.role;
+
+        const badge = document.getElementById('connBadge');
+        if (connected) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot"></span>${state.mode}`;
+          document.getElementById('sessionAccountInfo').textContent = state.activeAccountId || state.userEmail || 'Terhubung';
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Belum Terhubung`;
+          document.getElementById('sessionAccountInfo').textContent = 'Tidak ada akun aktif';
+        }
+
+        const accSelect = document.getElementById('accountSelect');
+        accSelect.innerHTML = state.accounts.length
+          ? state.accounts.map((a) => `<option value="${a}" ${a === state.activeAccountId ? 'selected' : ''}>${a}</option>`).join('')
+          : '<option value="">-- Belum Ada Akun --</option>';
+      }
+
+      function renderOverview() {
+        const list = state.campaigns;
+        const hasData = list.length > 0;
+        const totals = list.reduce((acc, c) => {
+          acc.spend += c.spend;
+          acc.revenue += c.revenue;
+          acc.impressions += c.impressions;
+          acc.reach += c.reach;
+          acc.clicks += c.clicks;
+          acc.conversions += c.conversions;
+          acc.freqSum += c.frequency;
+          return acc;
+        }, { spend: 0, revenue: 0, impressions: 0, reach: 0, clicks: 0, conversions: 0, freqSum: 0 });
+
+        const roas = totals.spend > 0 ? totals.revenue / totals.spend : 0;
+        const ctr = totals.impressions > 0 ? (totals.clicks / totals.impressions) * 100 : 0;
+        const cpc = totals.clicks > 0 ? totals.spend / totals.clicks : 0;
+        const cpm = totals.impressions > 0 ? (totals.spend / totals.impressions) * 1000 : 0;
+        const cpa = totals.conversions > 0 ? totals.spend / totals.conversions : 0;
+        const avgFreq = list.length > 0 ? totals.freqSum / list.length : 0;
+
+        const kpis = [
+          { label: 'Total Ad Spend', value: hasData ? formatMoney(totals.spend, true) : '—', sub: hasData ? `${list.length} kampanye` : 'Menunggu koneksi API', icon: 'wallet', color: 'text-blue-600 bg-blue-50' },
+          { label: 'Nilai Konversi', value: hasData ? formatMoney(totals.revenue, true) : '—', sub: 'Purchase / Conversion Value', icon: 'banknote', color: 'text-emerald-600 bg-emerald-50' },
+          { label: 'ROAS Gabungan', value: hasData ? roas.toFixed(2) + 'x' : '—', sub: 'Return on Ad Spend', icon: 'trending-up', color: 'text-indigo-600 bg-indigo-50' },
+          { label: 'Total Konversi', value: hasData ? totals.conversions.toLocaleString('id-ID') : '—', sub: hasData ? `${formatNum(totals.clicks)} klik` : 'Leads / Purchase', icon: 'target', color: 'text-violet-600 bg-violet-50' },
+          { label: 'CPA Rata-rata', value: hasData && totals.conversions ? formatMoney(cpa) : '—', sub: 'Cost per Acquisition', icon: 'user-check', color: 'text-teal-600 bg-teal-50' },
+          { label: 'CTR (All)', value: hasData ? ctr.toFixed(2) + '%' : '—', sub: 'Click-Through Rate', icon: 'mouse-pointer-click', color: 'text-sky-600 bg-sky-50' },
+          { label: 'CPC / CPM', value: hasData ? formatMoney(cpc) : '—', sub: hasData ? `CPM: ${formatMoney(cpm)}` : 'Efisiensi klik', icon: 'bar-chart-2', color: 'text-amber-600 bg-amber-50' },
+          { label: 'Rata-rata Frequency', value: hasData ? avgFreq.toFixed(2) + 'x' : '—', sub: avgFreq > 3 ? 'Waspada Fatigue' : 'Jangkauan sehat', icon: 'repeat', color: 'text-slate-600 bg-slate-100' }
+        ];
+
+        document.getElementById('kpiGrid').innerHTML = kpis.map((k) => `
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-500">${k.label}</span>
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center ${k.color}">
+                <i data-lucide="${k.icon}" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">${k.value}</div>
+            <div class="mt-1.5 text-[11px] text-slate-500 truncate">${k.sub}</div>
+          </div>
+        `).join('');
+
+        // Top Campaigns Table
+        const top = [...list].sort((a, b) => b.spend - a.spend).slice(0, 6);
+        document.getElementById('topCampaignsBody').innerHTML = top.length ? top.map((c) => {
+          const m = calcMetrics(c);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 pr-3 font-semibold text-slate-800 max-w-[260px] truncate">${c.name}</td>
+              <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${c.status}</span></td>
+              <td class="py-3 px-3 text-right tabular-nums">${formatMoney(c.spend, true)}</td>
+              <td class="py-3 px-3 text-right tabular-nums">${m.ctr.toFixed(2)}%</td>
+              <td class="py-3 px-3 text-right tabular-nums font-bold">${c.conversions}</td>
+              <td class="py-3 px-3 text-right tabular-nums">${c.conversions ? formatMoney(m.cpa) : '—'}</td>
+              <td class="py-3 pl-3 text-right tabular-nums font-bold text-emerald-600">${m.roas.toFixed(2)}x</td>
+            </tr>
+          `;
+        }).join('') : `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Belum ada data kampanye. Klik <strong>Hubungkan Meta</strong> atau <strong>Import CSV Meta Ads</strong> untuk memuat data asli akun Anda.</td></tr>`;
+
+        renderCharts(list);
+        lucide.createIcons();
+      }
+
+      function renderCharts(list) {
+        const tCtx = document.getElementById('trendChart');
+        if (tCtx) {
+          const top = [...list].sort((a, b) => b.spend - a.spend).slice(0, 6);
+          const labels = top.length ? top.map((c) => c.name.slice(0, 18) + '...') : ['Belum Terhubung'];
+          const spendData = top.length ? top.map((c) => c.spend) : [0];
+          const revData = top.length ? top.map((c) => c.revenue) : [0];
+          const roasData = top.length ? top.map((c) => Number(calcMetrics(c).roas.toFixed(2))) : [0];
+
+          if (trendChartInstance) trendChartInstance.destroy();
+          trendChartInstance = new Chart(tCtx, {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: state.trendMetric === 'spend_rev'
+                ? [
+                    { label: 'Ad Spend', data: spendData, backgroundColor: '#2563eb', borderRadius: 4 },
+                    { label: 'Revenue', data: revData, backgroundColor: '#10b981', borderRadius: 4 }
+                  ]
+                : [{ label: 'ROAS (x)', data: roasData, backgroundColor: '#6366f1', borderRadius: 4 }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 } } } },
+              scales: { x: { grid: { display: false } }, y: { grid: { color: '#f1f5f9' } } }
+            }
+          });
+        }
+
+        const oCtx = document.getElementById('objectiveChart');
+        if (oCtx) {
+          const objMap = {};
+          list.forEach((c) => { objMap[c.objective] = (objMap[c.objective] || 0) + c.spend; });
+          const entries = Object.entries(objMap);
+          const colors = ['#2563eb', '#10b981', '#6366f1', '#f59e0b', '#ec4899'];
+
+          if (objectiveChartInstance) objectiveChartInstance.destroy();
+          objectiveChartInstance = new Chart(oCtx, {
+            type: 'doughnut',
+            data: {
+              labels: entries.length ? entries.map((e) => e[0]) : ['Belum Ada Data'],
+              datasets: [{
+                data: entries.length ? entries.map((e) => e[1]) : [1],
+                backgroundColor: entries.length ? colors.slice(0, entries.length) : ['#e2e8f0'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+              }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false } } }
+          });
+
+          document.getElementById('objectiveLegend').innerHTML = entries.length
+            ? entries.map(([obj, sp], idx) => `
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${colors[idx % colors.length]}"></span>${obj}</span>
+                  <strong class="tabular-nums">${formatMoney(sp, true)}</strong>
+                </div>
+              `).join('')
+            : '<div class="text-slate-400 text-center">Menunggu sinkronisasi Meta Ads</div>';
+        }
+      }
+
+      function renderCampaignManager() {
+        const src = state[state.hierarchyLevel] || [];
+        const q = state.searchQuery.trim().toLowerCase();
+        let rows = src.filter((r) => {
+          if (q && !r.name.toLowerCase().includes(q)) return false;
+          if (state.statusFilter !== 'all' && r.status !== state.statusFilter) return false;
+          return true;
+        }).map((r) => ({ ...r, ...calcMetrics(r) }));
+
+        rows.sort((a, b) => {
+          const vA = a[state.sortCol];
+          const vB = b[state.sortCol];
+          if (typeof vA === 'string') return state.sortDir === 'asc' ? vA.localeCompare(vB) : vB.localeCompare(vA);
+          return state.sortDir === 'asc' ? vA - vB : vB - vA;
+        });
+
+        const tbody = document.getElementById('managerTableBody');
+        tbody.innerHTML = rows.length ? rows.map((r) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3">
+              <button type="button" class="toggle-obj-btn w-9 h-5 rounded-full transition-colors ${r.status === 'PAUSED' ? 'bg-slate-300' : 'bg-blue-600'}" data-id="${r.id}">
+                <span class="block w-3.5 h-3.5 rounded-full bg-white shadow transform transition-transform ${r.status === 'PAUSED' ? 'translate-x-1' : 'translate-x-4'}"></span>
+              </button>
+            </td>
+            <td class="p-3 font-semibold text-slate-900 max-w-[260px] truncate">${r.name}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${r.status}</span></td>
+            <td class="p-3 text-right tabular-nums">${r.dailyBudget ? formatMoney(r.dailyBudget) : '—'}</td>
+            <td class="p-3 text-right tabular-nums font-medium">${formatMoney(r.spend, true)}</td>
+            <td class="p-3 text-right tabular-nums">${formatNum(r.impressions)}</td>
+            <td class="p-3 text-right tabular-nums ${r.frequency > 3 ? 'text-rose-600 font-bold' : ''}">${r.frequency.toFixed(2)}x</td>
+            <td class="p-3 text-right tabular-nums">${r.ctr.toFixed(2)}%</td>
+            <td class="p-3 text-right tabular-nums">${formatMoney(r.cpc)}</td>
+            <td class="p-3 text-right tabular-nums">${formatMoney(r.cpm)}</td>
+            <td class="p-3 text-right tabular-nums font-bold">${r.conversions}</td>
+            <td class="p-3 text-right tabular-nums">${r.conversions ? formatMoney(r.cpa) : '—'}</td>
+            <td class="p-3 text-right tabular-nums font-bold text-emerald-600">${r.roas.toFixed(2)}x</td>
+          </tr>
+        `).join('') : `<tr><td colspan="13" class="p-8 text-center text-slate-400">Tidak ada data. Hubungkan akun Meta Ads atau import CSV terlebih dahulu.</td></tr>`;
+
+        tbody.querySelectorAll('.toggle-obj-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const obj = src.find((x) => x.id === btn.dataset.id);
+            if (obj) toggleObjectStatus(obj);
+          });
+        });
+      }
+
+      function renderCreatives() {
+        const list = state.ads.length ? state.ads : state.campaigns;
+        document.getElementById('creativesGrid').innerHTML = list.length ? list.map((ad) => {
+          const m = calcMetrics(ad);
+          const fatigue = ad.frequency >= 3.2 ? 'Fatigued' : ad.frequency >= 2.4 ? 'Warning' : 'Sehat';
+          return `
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-xs font-bold text-slate-900 leading-snug">${ad.name}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${fatigue === 'Fatigued' ? 'bg-rose-50 text-rose-700' : fatigue === 'Warning' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}">${fatigue}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                <div class="p-2 bg-slate-50 rounded-lg"><div class="text-[10px] text-slate-400">CTR</div><div class="font-bold tabular-nums">${m.ctr.toFixed(2)}%</div></div>
+                <div class="p-2 bg-slate-50 rounded-lg"><div class="text-[10px] text-slate-400">Freq</div><div class="font-bold tabular-nums">${ad.frequency.toFixed(2)}x</div></div>
+                <div class="p-2 bg-slate-50 rounded-lg"><div class="text-[10px] text-slate-400">ROAS</div><div class="font-bold text-emerald-600 tabular-nums">${m.roas.toFixed(2)}x</div></div>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div class="col-span-full bg-white border border-slate-200 rounded-xl p-8 text-center text-xs text-slate-400">Belum ada data materi iklan. Hubungkan akun Meta Ads Anda untuk menganalisis Ad Fatigue.</div>`;
+      }
+
+      function renderFunnel() {
+        const list = state.campaigns;
+        const imp = list.reduce((s, c) => s + c.impressions, 0);
+        const reach = list.reduce((s, c) => s + c.reach, 0);
+        const clicks = list.reduce((s, c) => s + c.clicks, 0);
+        const conv = list.reduce((s, c) => s + c.conversions, 0);
+
+        document.getElementById('funnelOverallCvR').textContent = `Click-to-Conv: ${clicks ? ((conv / clicks) * 100).toFixed(2) : '0.00'}%`;
+        const stages = [
+          { name: 'Impresi', val: imp, pct: '100%' },
+          { name: 'Jangkauan (Reach)', val: reach, pct: imp ? ((reach / imp) * 100).toFixed(1) + '%' : '0%' },
+          { name: 'Klik Tautan', val: clicks, pct: imp ? ((clicks / imp) * 100).toFixed(2) + '%' : '0%' },
+          { name: 'Konversi Teratribusi', val: conv, pct: clicks ? ((conv / clicks) * 100).toFixed(2) + '%' : '0%' }
+        ];
+        document.getElementById('funnelStages').innerHTML = stages.map((st, idx) => `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-bold text-slate-400 uppercase">Tahap 0${idx + 1}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200">${st.pct}</span>
+            </div>
+            <div class="text-xl font-extrabold text-slate-900 tabular-nums">${formatNum(st.val)}</div>
+            <div class="text-xs font-semibold text-slate-600 mt-0.5">${st.name}</div>
+          </div>
+        `).join('');
+      }
+
+      function renderAutomation() {
+        document.getElementById('rulesList').innerHTML = state.rules.map((r) => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-bold text-slate-900">${r.name}</div>
+              <div class="text-[11px] text-slate-500">Jika ${r.condition} → <strong class="text-blue-700">${r.action}</strong></div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${r.active ? 'Aktif' : 'Nonaktif'}</span>
+          </div>
+        `).join('');
+        updateSimulator();
+      }
+
+      function updateSimulator() {
+        const budget = Number(document.getElementById('simBudget').value);
+        const cpc = Number(document.getElementById('simCpc').value);
+        const cvr = Number(document.getElementById('simCvr').value);
+        const aov = Number(document.getElementById('simAov').value);
+        const margin = Number(document.getElementById('simMargin').value);
+
+        document.getElementById('simBudgetVal').textContent = formatMoney(budget);
+        document.getElementById('simCpcVal').textContent = formatMoney(cpc);
+        document.getElementById('simCvrVal').textContent = cvr.toFixed(1) + '%';
+        document.getElementById('simAovVal').textContent = formatMoney(aov);
+        document.getElementById('simMarginVal').textContent = margin + '%';
+
+        const mSpend = budget * 30;
+        const mOrders = Math.round((mSpend / cpc) * (cvr / 100));
+        const mRev = mOrders * aov;
+        const netProfit = (mRev * (margin / 100)) - mSpend;
+        const roas = mSpend > 0 ? mRev / mSpend : 0;
+        const beRoas = 100 / margin;
+
+        document.getElementById('simResultsGrid').innerHTML = `
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">Spend / Bln</div><div class="text-xs font-extrabold tabular-nums">${formatMoney(mSpend, true)}</div></div>
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">Omzet / Bln</div><div class="text-xs font-extrabold text-blue-600 tabular-nums">${formatMoney(mRev, true)}</div></div>
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">ROAS (BE: ${beRoas.toFixed(2)}x)</div><div class="text-xs font-extrabold ${roas >= beRoas ? 'text-emerald-600' : 'text-rose-600'} tabular-nums">${roas.toFixed(2)}x</div></div>
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">Est. Profit</div><div class="text-xs font-extrabold ${netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'} tabular-nums">${formatMoney(netProfit, true)}</div></div>
+        `;
+      }
+
+      function renderSecurityView() {
+        const tbody = document.getElementById('auditLogBody');
+        tbody.innerHTML = state.auditLogs.length ? state.auditLogs.map((l) => `
+          <tr>
+            <td class="p-2.5 text-slate-500 tabular-nums">${l.timestamp}</td>
+            <td class="p-2.5 font-semibold text-slate-800">${l.user}</td>
+            <td class="p-2.5 font-mono text-[11px] text-blue-700">${l.action}</td>
+            <td class="p-2.5 text-slate-500">${l.target}</td>
+          </tr>
+        `).join('') : `<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada aktivitas tercatat pada sesi ini.</td></tr>`;
+      }
+
+      function updateUtmPreview() {
+        const base = document.getElementById('utmUrl').value.trim() || 'https://domainanda.com';
+        const sep = base.includes('?') ? '&' : '?';
+        const params = [
+          `utm_source=${document.getElementById('utmSource').value.trim()}`,
+          `utm_medium=${document.getElementById('utmMedium').value.trim()}`,
+          `utm_campaign=${document.getElementById('utmCampaign').value.trim()}`,
+          `utm_content=${document.getElementById('utmContent').value.trim()}`
+        ].join('&');
+        document.getElementById('utmOutputPreview').textContent = base + sep + params;
+      }
+
+      // ==================== ROUTING & EVENTS ====================
+      const viewMeta = {
+        overview: { title: 'Ringkasan Eksekutif', sub: 'Koneksi langsung Meta Marketing API v21.0 tanpa data demo' },
+        campaigns: { title: 'Manajer Kampanye', sub: 'Kontrol Kampanye, Ad Sets, dan Ads langsung ke akun Meta Ads' },
+        creatives: { title: 'Kreatif & Ad Fatigue', sub: 'Deteksi kejenuhan audiens berdasarkan Frequency dan CTR real' },
+        audience: { title: 'Funnel Konversi', sub: 'Pelacakan corong konversi dari impresi hingga konversi akhir' },
+        automation: { title: 'Simulator ROAS & Aturan', sub: 'Proyeksi scaling budget dan evaluasi ambang batas CPA' },
+        tools: { title: 'Generator UTM & CAPI', sub: 'Pembuat parameter pelacakan Meta Ads standar' },
+        security: { title: 'Keamanan & Multi-Komputer', sub: 'Arsitektur Server Proxy, RBAC, dan Log Audit Aktivitas' }
+      };
+
+      function switchView(v) {
+        state.view = v;
+        document.querySelectorAll('main > section').forEach((s) => s.classList.toggle('hidden', s.id !== `view-${v}`));
+        document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
+        document.getElementById('pageTitle').textContent = viewMeta[v].title;
+        document.getElementById('pageSubtitle').textContent = viewMeta[v].sub;
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.add('hidden');
+        renderAll();
+      }
+
+      function renderAll() {
+        updateConnectionUI();
+        document.getElementById('navCampCount').textContent = state.campaigns.length;
+        if (state.view === 'overview') renderOverview();
+        if (state.view === 'campaigns') renderCampaignManager();
+        if (state.view === 'creatives') renderCreatives();
+        if (state.view === 'audience') renderFunnel();
+        if (state.view === 'automation') renderAutomation();
+        if (state.view === 'tools') updateUtmPreview();
+        if (state.view === 'security') renderSecurityView();
+      }
+
+      // Sidebar & Navigation
+      document.getElementById('openSidebarBtn').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.remove('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.remove('hidden');
+      });
+      document.getElementById('closeSidebarBtn').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.add('hidden');
+      });
+      document.getElementById('sidebarBackdrop').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.add('hidden');
+      });
+      document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
+      document.getElementById('goToCampaignsBtn').addEventListener('click', () => switchView('campaigns'));
+      document.getElementById('bannerSecurityBtn').addEventListener('click', () => switchView('security'));
+
+      // Connection Modal Controls
+      function openConnectModal() {
+        const m = document.getElementById('connectModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+      function closeConnectModal() {
+        document.getElementById('connectModal').classList.add('hidden');
+        document.getElementById('connectModal').classList.remove('flex');
+      }
+      document.getElementById('openConnectModalBtn').addEventListener('click', openConnectModal);
+      document.getElementById('bannerConnectBtn').addEventListener('click', openConnectModal);
+      document.getElementById('closeConnectModal').addEventListener('click', closeConnectModal);
+
+      document.getElementById('tabProxyMode').addEventListener('click', (e) => {
+        e.currentTarget.className = 'conn-mode-tab active py-2 rounded-lg bg-white text-slate-900 shadow-sm';
+        document.getElementById('tabDirectMode').className = 'conn-mode-tab py-2 rounded-lg text-slate-600 hover:text-slate-900';
+        document.getElementById('proxyLoginForm').classList.remove('hidden');
+        document.getElementById('directMetaForm').classList.add('hidden');
+      });
+      document.getElementById('tabDirectMode').addEventListener('click', (e) => {
+        e.currentTarget.className = 'conn-mode-tab active py-2 rounded-lg bg-white text-slate-900 shadow-sm';
+        document.getElementById('tabProxyMode').className = 'conn-mode-tab py-2 rounded-lg text-slate-600 hover:text-slate-900';
+        document.getElementById('directMetaForm').classList.remove('hidden');
+        document.getElementById('proxyLoginForm').classList.add('hidden');
+      });
+
+      // Proxy Login Submit
+      document.getElementById('proxyLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById('proxyErrorBox');
+        errBox.classList.add('hidden');
+        const baseUrl = document.getElementById('proxyBaseUrl').value.trim().replace(/\/$/, '');
+        const email = document.getElementById('proxyEmail').value.trim();
+        const password = document.getElementById('proxyPassword').value;
+
+        try {
+          const resp = await fetch(`${baseUrl}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.error || 'Login gagal');
+
+          state.mode = 'PROXY';
+          state.proxyUrl = baseUrl;
+          state.jwtToken = data.token || '';
+          state.userEmail = data.user.email;
+          state.role = data.user.role;
+          state.accounts = data.accounts || [];
+          state.activeAccountId = state.accounts[0] || '';
+          addLocalAudit('LOGIN_PROXY_SUCCESS', baseUrl);
+          closeConnectModal();
+          await fetchLiveMetaData();
+        } catch (err) {
+          errBox.textContent = err.message;
+          errBox.classList.remove('hidden');
+        }
+      });
+
+      // Direct Meta Graph API Submit
+      document.getElementById('directMetaForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById('directErrorBox');
+        errBox.classList.add('hidden');
+        let accId = document.getElementById('directAccountId').value.trim();
+        if (accId && !accId.startsWith('act_')) accId = 'act_' + accId;
+        const token = document.getElementById('directToken').value.trim();
+
+        try {
+          const checkResp = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(accId)}?fields=id,name,currency&access_token=${encodeURIComponent(token)}`);
+          const checkData = await checkResp.json();
+          if (!checkResp.ok || checkData.error) throw new Error(checkData.error?.message || 'Token atau Ad Account ID tidak valid');
+
+          state.mode = 'DIRECT';
+          state.directToken = token;
+          state.role = 'ADMIN';
+          state.userEmail = checkData.name || accId;
+          state.accounts = [accId];
+          state.activeAccountId = accId;
+          addLocalAudit('CONNECT_DIRECT_META_API', accId);
+          closeConnectModal();
+          await fetchLiveMetaData();
+        } catch (err) {
+          errBox.textContent = err.message;
+          errBox.classList.remove('hidden');
+        }
+      });
+
+      // Disconnect
+      document.getElementById('disconnectBtn').addEventListener('click', () => {
+        state.mode = 'DISCONNECTED';
+        state.jwtToken = '';
+        state.directToken = '';
+        state.role = 'GUEST';
+        state.userEmail = '';
+        state.accounts = [];
+        state.activeAccountId = '';
+        state.campaigns = [];
+        state.adsets = [];
+        state.ads = [];
+        addLocalAudit('DISCONNECT_SESSION');
+        renderAll();
+        showToast('Sesi diputuskan dan token dibersihkan dari memori.');
+      });
+
+      // Controls
+      document.getElementById('accountSelect').addEventListener('change', (e) => {
+        state.activeAccountId = e.target.value;
+        fetchLiveMetaData();
+      });
+      document.getElementById('datePresetSelect').addEventListener('change', (e) => {
+        state.datePreset = e.target.value;
+        fetchLiveMetaData();
+      });
+      document.getElementById('refreshApiBtn').addEventListener('click', () => {
+        if (state.mode === 'DISCONNECTED') openConnectModal();
+        else fetchLiveMetaData();
+      });
+      document.getElementById('currencyToggleBtn').addEventListener('click', (e) => {
+        state.currency = state.currency === 'IDR' ? 'USD' : 'IDR';
+        e.target.textContent = state.currency === 'IDR' ? 'IDR (Rp)' : 'USD ($)';
+        renderAll();
+      });
+
+      // Trend tabs
+      document.querySelectorAll('.trend-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.trend-tab').forEach((t) => t.className = 'trend-tab px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900');
+          tab.className = 'trend-tab active px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm';
+          state.trendMetric = tab.dataset.metric;
+          renderCharts(state.campaigns);
+        });
+      });
+
+      // Hierarchy Tabs & Filters
+      document.querySelectorAll('.hierarchy-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.hierarchyLevel = tab.dataset.level;
+          document.querySelectorAll('.hierarchy-tab').forEach((t) => {
+            t.className = `hierarchy-tab px-3 py-1.5 text-xs font-semibold rounded-md ${t === tab ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+          });
+          renderCampaignManager();
+        });
+      });
+      document.getElementById('campaignSearchInput').addEventListener('input', (e) => { state.searchQuery = e.target.value; renderCampaignManager(); });
+      document.getElementById('statusFilter').addEventListener('change', (e) => { state.statusFilter = e.target.value; renderCampaignManager(); });
+      document.querySelectorAll('.sort-col').forEach((col) => {
+        col.addEventListener('click', () => {
+          const k = col.dataset.sort;
+          if (state.sortCol === k) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          else { state.sortCol = k; state.sortDir = 'desc'; }
+          renderCampaignManager();
+        });
+      });
+
+      // Simulator & Rules
+      ['simBudget', 'simCpc', 'simCvr', 'simAov', 'simMargin'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateSimulator);
+      });
+      document.getElementById('checkRulesBtn').addEventListener('click', () => {
+        const out = document.getElementById('ruleEvalOutput');
+        out.classList.remove('hidden');
+        if (!state.campaigns.length) {
+          out.innerHTML = '<div class="text-amber-300">Belum ada data kampanye terhubung untuk dievaluasi.</div>';
+          return;
+        }
+        const fatigued = state.campaigns.filter((c) => c.frequency > 3.2).length;
+        const winners = state.campaigns.filter((c) => calcMetrics(c).roas >= 4.0).length;
+        out.innerHTML = `
+          <div>Evaluasi selesai pada ${state.campaigns.length} kampanye:</div>
+          <div>• ${fatigued} kampanye terdeteksi Ad Fatigue (Freq &gt; 3.2x)</div>
+          <div>• ${winners} kampanye memenuhi syarat Scale-Up (ROAS &gt;= 4.0x)</div>
+        `;
+      });
+
+      // UTM Builder
+      ['utmUrl', 'utmSource', 'utmMedium', 'utmCampaign', 'utmContent'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateUtmPreview);
+      });
+      document.getElementById('copyUtmBtn').addEventListener('click', () => {
+        const text = document.getElementById('utmOutputPreview').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('URL UTM berhasil disalin!'));
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('URL UTM berhasil disalin!');
+        }
+      });
+
+      // CSV Import & Export
+      document.getElementById('importCsvBtn').addEventListener('click', () => document.getElementById('csvFileInput').click());
+      document.getElementById('csvFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const lines = String(ev.target.result).split(/\r?\n/).filter(Boolean);
+          if (lines.length < 2) return;
+          const headers = lines[0].split(',').map((h) => h.replace(/"/g, '').trim().toLowerCase());
+          const parsed = [];
+          for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].split(',').map((c) => c.replace(/"/g, '').trim());
+            const getCol = (names) => {
+              const idx = headers.findIndex((h) => names.some((n) => h.includes(n)));
+              return idx >= 0 ? cols[idx] : '';
+            };
+            const name = getCol(['campaign name', 'nama kampanye', 'nama']);
+            if (!name) continue;
+            parsed.push({
+              id: 'csv_' + i,
+              name,
+              status: (getCol(['delivery', 'status']) || 'ACTIVE').toUpperCase(),
+              objective: getCol(['objective', 'objektif']) || 'Meta Ads CSV',
+              dailyBudget: Number(getCol(['budget'])) || 0,
+              spend: Number(getCol(['amount spent', 'spend', 'biaya'])) || 0,
+              impressions: Number(getCol(['impressions', 'impresi'])) || 0,
+              reach: Number(getCol(['reach', 'jangkauan'])) || 0,
+              frequency: Number(getCol(['frequency', 'frekuensi'])) || 1.0,
+              clicks: Number(getCol(['clicks', 'klik'])) || 0,
+              conversions: Number(getCol(['results', 'purchases', 'konversi', 'leads'])) || 0,
+              revenue: Number(getCol(['conversion value', 'revenue', 'nilai'])) || 0
+            });
+          }
+          if (parsed.length) {
+            state.mode = 'CSV';
+            state.campaigns = parsed;
+            state.accounts = [file.name];
+            state.activeAccountId = file.name;
+            addLocalAudit('IMPORT_META_CSV', file.name);
+            renderAll();
+            showToast(`Berhasil memuat ${parsed.length} kampanye dari ${file.name}.`);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        if (!state.campaigns.length) { showToast('Belum ada data untuk diexport.'); return; }
+        const header = 'Nama,Status,Spend,Impresi,Klik,Konversi,Revenue,ROAS\n';
+        const body = state.campaigns.map((c) => {
+          const m = calcMetrics(c);
+          return `"${c.name}","${c.status}",${c.spend},${c.impressions},${c.clicks},${c.conversions},${c.revenue},${m.roas.toFixed(2)}`;
+        }).join('\n');
+        const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `meta-ads-live-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('refreshAuditBtn').addEventListener('click', renderSecurityView);
+
+      // Init
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
